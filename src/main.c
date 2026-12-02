@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "db.h"
+#include "equipos.h"
 #include "utils.h"
 
 #define RUTA_BD "data/laboratorio.db"
@@ -30,7 +31,7 @@ int main(void) {
             opcion = 0;   /* se acabó la entrada: salir */
         }
         switch (opcion) {
-            case 1: en_construccion("Equipos");      break;
+            case 1: equipos_menu(db);                break;
             case 2: en_construccion("Inventario");   break;
             case 3: en_construccion("Movimientos");  break;
             case 4: en_construccion("Mantenimiento");break;
@@ -43,4 +44,3 @@ int main(void) {
     printf("Hasta luego.\n");
     return 0;
 }
-
