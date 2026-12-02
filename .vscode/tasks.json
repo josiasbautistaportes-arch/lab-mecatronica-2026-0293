@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Compilar SQLite (solo una vez)",
+      "type": "shell",
+      "command": "gcc",
+      "args": ["-c", "-O2", "-DSQLITE_THREADSAFE=0", "-DSQLITE_OMIT_LOAD_EXTENSION",
+               "lib/sqlite/sqlite3.c", "-o", "build/sqlite3.o"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "2. Compilar proyecto",
+      "type": "shell",
+      "command": "gcc",
+      "args": ["-std=c11", "-Wall", "-Wextra", "-g", "-Ilib/sqlite",
+               "src/main.c", "src/db.c", "src/esquema.c", "build/sqlite3.o",
+               "-o", "build/lab.exe"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}
