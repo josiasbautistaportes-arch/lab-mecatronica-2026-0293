@@ -15,7 +15,7 @@
       "type": "shell",
       "command": "gcc",
       "args": ["-std=c11", "-Wall", "-Wextra", "-g", "-Ilib/sqlite",
-               "src/main.c", "src/db.c", "src/esquema.c", "build/sqlite3.o",
+               "src/main.c", "src/db.c", "src/esquema.c", "src/utils.c", "build/sqlite3.o",
                "-o", "build/lab.exe"],
       "options": { "cwd": "${workspaceFolder}" },
       "group": { "kind": "build", "isDefault": true },

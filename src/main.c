@@ -1,48 +1,46 @@
 #include <stdio.h>
 #include "db.h"
+#include "utils.h"
 
 #define RUTA_BD "data/laboratorio.db"
 
-/* Temporal: muestra cuantas tablas, triggers e indices tiene la base. */
-static int mostrar_objetos(sqlite3 *db) {
-    const char *sql =
-        "SELECT type, COUNT(*) FROM sqlite_master "
-        "WHERE name NOT LIKE 'sqlite_%' GROUP BY type ORDER BY type;";
-    sqlite3_stmt *st = NULL;
-    int rc;
-
-    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL) != SQLITE_OK) {
-        fprintf(stderr, "Error al preparar la consulta: %s\n", sqlite3_errmsg(db));
-        return 1;
-    }
-    while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
-        printf("  %-8s %d\n", (const char *)sqlite3_column_text(st, 0),
-               sqlite3_column_int(st, 1));
-    }
-    if (rc != SQLITE_DONE) {
-        fprintf(stderr, "Error al leer los resultados: %s\n", sqlite3_errmsg(db));
-        sqlite3_finalize(st);
-        return 1;
-    }
-    sqlite3_finalize(st);
-    return 0;
+static void en_construccion(const char *modulo) {
+    printf("\n[%s] Este módulo todavía no está implementado.\n", modulo);
 }
 
 int main(void) {
     sqlite3 *db = NULL;
+    long opcion = 0;
 
-    printf("SQLite version: %s\n", sqlite3_libversion());
+    utils_configurar_consola();
 
     if (db_abrir(&db, RUTA_BD) != 0) {
         return 1;
     }
-    printf("Base de datos lista: %s\n", RUTA_BD);
-    printf("Objetos creados:\n");
-    if (mostrar_objetos(db) != 0) {
-        db_cerrar(db);
-        return 1;
-    }
+
+    do {
+        printf("\n===== LABORATORIO DE MECATRÓNICA =====\n"
+               "1) Equipos\n"
+               "2) Inventario\n"
+               "3) Movimientos de inventario\n"
+               "4) Mantenimiento\n"
+               "5) Reportes\n"
+               "0) Salir\n");
+        if (!utils_leer_entero("Opción: ", 0, 5, &opcion)) {
+            opcion = 0;   /* se acabó la entrada: salir */
+        }
+        switch (opcion) {
+            case 1: en_construccion("Equipos");      break;
+            case 2: en_construccion("Inventario");   break;
+            case 3: en_construccion("Movimientos");  break;
+            case 4: en_construccion("Mantenimiento");break;
+            case 5: en_construccion("Reportes");     break;
+            default: break;
+        }
+    } while (opcion != 0);
 
     db_cerrar(db);
+    printf("Hasta luego.\n");
     return 0;
 }
+
