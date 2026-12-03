@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "db.h"
 #include "equipos.h"
+#include "mantenimiento.h"
 #include "utils.h"
 
 #define RUTA_BD "data/laboratorio.db"
@@ -34,7 +35,7 @@ int main(void) {
             case 1: equipos_menu(db);                break;
             case 2: en_construccion("Inventario");   break;
             case 3: en_construccion("Movimientos");  break;
-            case 4: en_construccion("Mantenimiento");break;
+            case 4: mantenimiento_menu(db);          break;
             case 5: en_construccion("Reportes");     break;
             default: break;
         }
