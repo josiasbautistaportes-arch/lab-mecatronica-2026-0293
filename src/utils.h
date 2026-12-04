@@ -36,7 +36,25 @@ int utils_leer_fecha(const char *mensaje, int opciones, char *iso, size_t n);
 /* Convierte AAAA-MM-DD a DD/MM/AAAA para mostrarla; si no hay fecha escribe "-". */
 void utils_fecha_para_mostrar(const char *iso, char *salida, size_t n);
 
+/*
+ * Convierte un texto como "2.5" o "2,5" a milesimas (2500). Acepta solo numeros
+ * positivos con hasta 3 decimales. Devuelve 1 si es valido, 0 si no.
+ */
+int utils_parsear_milesimas(const char *texto, long long *milesimas);
+
+/*
+ * Pide una cantidad y la devuelve en milesimas. Si 'solo_entero' es 1 exige un
+ * numero entero; si 'permitir_cero' es 0 exige que sea mayor que cero.
+ * Devuelve 0 si se acabo la entrada.
+ */
+int utils_leer_cantidad(const char *mensaje, int solo_entero, int permitir_cero,
+                        long long *milesimas);
+
+/* Escribe una cantidad en milesimas como texto: 2500 -> "2.5", 10000 -> "10". */
+void utils_formatear_cantidad(long long milesimas, char *salida, size_t n);
+
 /* Pregunta S/N. Devuelve 1 solo si responde S. */
 int utils_confirmar(const char *mensaje);
 
 #endif
+

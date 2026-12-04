@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "db.h"
 #include "equipos.h"
+#include "inventario.h"
 #include "mantenimiento.h"
 #include "utils.h"
 
@@ -33,7 +34,7 @@ int main(void) {
         }
         switch (opcion) {
             case 1: equipos_menu(db);                break;
-            case 2: en_construccion("Inventario");   break;
+            case 2: inventario_menu(db);              break;
             case 3: en_construccion("Movimientos");  break;
             case 4: mantenimiento_menu(db);          break;
             case 5: en_construccion("Reportes");     break;

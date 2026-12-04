@@ -205,6 +205,91 @@ void utils_fecha_para_mostrar(const char *iso, char *salida, size_t n) {
     }
 }
 
+/* ---------- cantidades (enteros en milesimas) ---------- */
+
+int utils_parsear_milesimas(const char *texto, long long *milesimas) {
+    const char *p = texto;
+    long long entera = 0;
+    long long fraccion = 0;
+    int digitos = 0;
+    int decimales = 0;
+
+    if (!isdigit((unsigned char)*p)) {
+        return 0;                          /* vacio, signo o punto inicial */
+    }
+    while (isdigit((unsigned char)*p)) {
+        if (++digitos > 9) {
+            return 0;                      /* evita desbordamiento */
+        }
+        entera = entera * 10 + (*p - '0');
+        p++;
+    }
+    if (*p == '.' || *p == ',') {
+        p++;
+        if (!isdigit((unsigned char)*p)) {
+            return 0;                      /* "2." no es valido */
+        }
+        while (isdigit((unsigned char)*p)) {
+            if (++decimales > 3) {
+                return 0;                  /* maximo 3 decimales */
+            }
+            fraccion = fraccion * 10 + (*p - '0');
+            p++;
+        }
+    }
+    if (*p != '\0') {
+        return 0;
+    }
+    while (decimales < 3) {
+        fraccion *= 10;
+        decimales++;
+    }
+    *milesimas = entera * 1000 + fraccion;
+    return 1;
+}
+
+int utils_leer_cantidad(const char *mensaje, int solo_entero, int permitir_cero,
+                        long long *milesimas) {
+    char buf[32];
+
+    for (;;) {
+        long long v;
+
+        if (!utils_leer_linea(mensaje, buf, sizeof buf)) {
+            return 0;
+        }
+        if (!utils_parsear_milesimas(buf, &v)) {
+            printf("Cantidad no válida. Usa un número positivo con hasta 3 decimales (por ejemplo 2.5).\n");
+            continue;
+        }
+        if (solo_entero && v % 1000 != 0) {
+            printf("Esta unidad solo admite cantidades enteras.\n");
+            continue;
+        }
+        if (!permitir_cero && v == 0) {
+            printf("La cantidad debe ser mayor que cero.\n");
+            continue;
+        }
+        *milesimas = v;
+        return 1;
+    }
+}
+
+void utils_formatear_cantidad(long long milesimas, char *salida, size_t n) {
+    long long entera = milesimas / 1000;
+    int fraccion = (int)(milesimas % 1000);
+
+    if (fraccion == 0) {
+        snprintf(salida, n, "%lld", entera);
+    } else if (fraccion % 100 == 0) {
+        snprintf(salida, n, "%lld.%d", entera, fraccion / 100);
+    } else if (fraccion % 10 == 0) {
+        snprintf(salida, n, "%lld.%02d", entera, fraccion / 10);
+    } else {
+        snprintf(salida, n, "%lld.%03d", entera, fraccion);
+    }
+}
+
 int utils_confirmar(const char *mensaje) {
     char buf[16];
 
