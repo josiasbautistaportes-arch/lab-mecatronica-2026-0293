@@ -1,6 +1,37 @@
 #include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 #include "db.h"
 #include "esquema.h"
+
+/*
+ * Crea la carpeta que contendra la base de datos (por ejemplo "data" en "data/laboratorio.db")
+ * si todavia no existe. Asi el programa funciona aunque se ejecute desde otra carpeta o
+ * desde un ZIP recien descomprimido. Si no se puede crear, sqlite3_open informara el error.
+ */
+static void crear_carpeta_de(const char *ruta) {
+    char carpeta[260];
+    const char *barra = strrchr(ruta, '/');
+    size_t n;
+
+    if (barra == NULL) {
+        return;                              /* la ruta no incluye carpeta */
+    }
+    n = (size_t)(barra - ruta);
+    if (n == 0 || n >= sizeof carpeta) {
+        return;
+    }
+    memcpy(carpeta, ruta, n);
+    carpeta[n] = '\0';
+#ifdef _WIN32
+    _mkdir(carpeta);
+#else
+    mkdir(carpeta, 0755);
+#endif
+}
 
 /* Comprueba que SQLite tenga realmente activadas las claves foraneas. */
 static int claves_foraneas_activas(sqlite3 *db) {
@@ -19,6 +50,8 @@ static int claves_foraneas_activas(sqlite3 *db) {
 
 int db_abrir(sqlite3 **db, const char *ruta) {
     char *mensaje = NULL;
+
+    crear_carpeta_de(ruta);
 
     if (sqlite3_open(ruta, db) != SQLITE_OK) {
         fprintf(stderr, "Error: no se pudo abrir la base de datos '%s': %s\n",
